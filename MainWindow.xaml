@@ -1,0 +1,1379 @@
+<Window x:Class="ApexVLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ApexVLauncher"
+        Title="APEX-V PRO - Developer Edition (GTA V Legacy)"
+        Width="1280" Height="820" MinWidth="1080" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        FontFamily="Segoe UI"
+        Closing="Window_Closing">
+
+    <Window.Resources>
+        <local:LocalizedTextConverter x:Key="LocalizedTextConverter"/>
+    </Window.Resources>
+
+    <Border BorderBrush="{StaticResource BorderBrush}"
+            BorderThickness="1"
+            Background="{StaticResource WindowBackgroundBrush}"
+            CornerRadius="12"
+            Padding="1"
+            ClipToBounds="True">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SidebarColumn" Width="230"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="SidebarPanel" Grid.Column="0"
+                    Background="{StaticResource SidebarBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="0,0,1,0"
+                    CornerRadius="11,0,0,11"
+                    Padding="14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="2,2,0,14">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="APEX-V" FontSize="22" FontWeight="ExtraBold" Foreground="#10B981"/>
+                            <TextBlock Text=" DEV" FontSize="12" FontWeight="ExtraBold" Foreground="#38BDF8" VerticalAlignment="Top" Margin="4,3,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="Developer Edition | GTA V Legacy | v1.9.20" FontSize="11" Foreground="#94A3B8" Margin="0,2,0,10"/>
+
+                        <Border x:Name="BadgeModeBorder" Background="#1D212D" BorderBrush="#3B445B" BorderThickness="1" CornerRadius="8" Padding="9,6">
+                            <TextBlock x:Name="BadgeModeText" Text="MEMINDAI..." FontSize="11" FontWeight="Bold" Foreground="#38BDF8" HorizontalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1">
+                        <TextBlock Text="DEVELOPER MENU" FontSize="10" FontWeight="Bold" Foreground="#64748B" Margin="6,0,0,8"/>
+                        <RadioButton x:Name="NavDashboard" Content="Dashboard &amp; Launch" Tag="{StaticResource IconDashboard}" GroupName="Nav" IsChecked="True" Style="{StaticResource NavRadioBtn}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavLiveLogs" Content="Live Mod Debugger" Tag="{StaticResource IconLogs}" GroupName="Nav" Style="{StaticResource NavRadioBtn}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavGraphics" Content="Adv. Grafik &amp; Cmdline" Tag="{StaticResource IconGraphics}" GroupName="Nav" Style="{StaticResource NavRadioBtn}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavMods" Content="Mod &amp; ASI Manager" Tag="{StaticResource IconMods}" GroupName="Nav" Style="{StaticResource NavRadioBtn}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavOpenIv" Content="OpenIV Engine (RPF/.OIV)" Tag="{StaticResource IconOpenIv}" GroupName="Nav" Style="{StaticResource NavRadioBtn}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavVehicleConverter" Content="FiveM to SP Converter" Tag="{StaticResource IconOpenIv}" GroupName="Nav" Style="{StaticResource NavRadioBtn}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavGameConfig" Content="GameConfig Manager" Tag="{StaticResource IconConfig}" GroupName="Nav" Style="{StaticResource NavRadioBtn}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavDevTools" Content="Packager &amp; Integrity" Tag="{StaticResource IconTools}" GroupName="Nav" Style="{StaticResource NavRadioBtn}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavLogs" Content="Log Sesi" Tag="{StaticResource IconSession}" GroupName="Nav" Style="{StaticResource NavRadioBtn}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavCredits" Content="Credits" Tag="{StaticResource IconSession}" GroupName="Nav" Style="{StaticResource NavRadioBtn}" Checked="Nav_Checked"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3">
+                        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="TARGET BUILD &amp; CONFIG" FontSize="9.5" FontWeight="Bold" Foreground="#38BDF8"/>
+                                <TextBlock x:Name="TxtSidebarGameVer" Text="Mendeteksi..." FontSize="11" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,4,0,3"/>
+                                <TextBlock x:Name="TxtSidebarConfig" Text="-" FontSize="10" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="TxtSidebarFolder" Text="-" FontSize="10" Foreground="#64748B" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Button x:Name="BtnPanicKill" Content="PANIC KILL GTA5 (Ctrl+Alt+K)" Style="{StaticResource DangerBtn}" FontSize="11" Padding="10,8" Margin="0,0,0,8" Click="BtnPanicKill_Click"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="BtnRescan" Grid.Column="0" Content="Scan Ulang Sistem" Style="{StaticResource SecondaryBtn}" FontSize="9.5" Padding="5,8" Click="BtnRescan_Click"/>
+                            <Button x:Name="BtnQuickFolder" Grid.Column="2" Content="Ganti Folder GTA V" Style="{StaticResource SecondaryBtn}" FontSize="9.5" Padding="5,8" Click="BtnPickFolder_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Column="1" Margin="20,16,20,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown" Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock x:Name="TxtPageTitle" Text="Developer Dashboard" FontSize="20" FontWeight="SemiBold" Foreground="#F1F5F9"/>
+                        <TextBlock x:Name="TxtPageSub" Text="APEX-V PRO Developer Edition | GTA V Legacy (2015 - Terbaru)" FontSize="12" Foreground="#94A3B8" Margin="0,3,0,0"/>
+                    </StackPanel>
+
+                    <Button x:Name="BtnToggleMenu" Grid.Column="1" Content="☰" Style="{StaticResource SecondaryBtn}" Width="38" Height="36" Margin="0,0,8,0" Click="BtnToggleMenu_Click" ToolTip="Sembunyikan menu"/>
+                    <ComboBox x:Name="CmbLanguage" Grid.Column="2" Width="144" Height="36" SelectedIndex="0"
+                              Style="{StaticResource DarkCombo}" Margin="0,0,10,0"
+                              ToolTip="Pilih bahasa aplikasi">
+                        <ComboBoxItem Content="Bahasa Indonesia"/>
+                        <ComboBoxItem Content="English"/>
+                    </ComboBox>
+                    <Button x:Name="BtnMax"
+                            Grid.Column="3"
+                            Style="{StaticResource WindowMaximizeButtonStyle}"
+                            CommandTarget="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                            Margin="0,0,6,0"/>
+                    <Button x:Name="BtnMin" Grid.Column="4" Content="—" Style="{StaticResource WindowChromeButtonStyle}" Margin="0,0,6,0" Click="BtnMin_Click" ToolTip="Minimize"/>
+                    <Button x:Name="BtnClose" Grid.Column="5" Content="×" Style="{StaticResource WindowCloseButtonStyle}" Click="BtnClose_Click" ToolTip="Close"/>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" x:Name="PanelDashboard" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                    <StackPanel>
+                        <Border x:Name="BannerEnhancedWarn" Visibility="Collapsed" Background="#251619" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="10" Padding="11" Margin="0,0,0,14">
+                            <TextBlock Text="TERDETEKSI GTA5_Enhanced.exe! Edisi Developer ini dikhususkan untuk GTA V Legacy (GTA5.exe)." FontSize="12" FontWeight="Bold" Foreground="#FCA5A5" TextWrapping="Wrap"/>
+                        </Border>
+
+                        <Border x:Name="BannerFolderMissing" Visibility="Collapsed" Background="#251619" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="10" Padding="11" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="GTA5.exe / GTAVLauncher.exe tidak ditemukan di folder ini!" FontSize="12" FontWeight="Bold" Foreground="#FCA5A5"/>
+                                    <TextBlock Text="Pilih folder GTA V Legacy kamu untuk mulai testing &amp; packaging." FontSize="11" Foreground="#FECACA"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Pilih Folder GTA V" Style="{StaticResource WarnBtn}" Click="BtnPickFolder_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="BannerLimitWarn" Visibility="Collapsed" Background="#2D2417" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="10" Padding="11" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Peringatan Limit Modding Berat!" FontSize="12" FontWeight="Bold" Foreground="#FCD34D"/>
+                                <TextBlock x:Name="TxtLimitWarnMsg" Text="-" FontSize="11" Foreground="#FDE68A" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="BannerBlocked" Visibility="Collapsed" Background="#2D2417" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="10" Padding="11" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="TxtBlockedMsg" Grid.Column="0" Text="File mod terblokir Windows" FontSize="12" FontWeight="Bold" Foreground="#FCD34D" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Content="Unblock Semua" Style="{StaticResource WarnBtn}" Click="BtnUnblock_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="BannerCrash" Visibility="Collapsed" Background="#251619" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="10" Padding="11" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="Sesi Testing Terakhir Mengalami Crash!" FontSize="12" FontWeight="Bold" Foreground="#FCA5A5"/>
+                                    <TextBlock x:Name="TxtCrashSummary" Text="-" FontSize="11" Foreground="#FECACA" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Salin Laporan" Style="{StaticResource WarnBtn}" Margin="8,0,0,0" Click="BtnCopyLogs_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="10"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="PROCESSOR (CPU)" FontSize="10" FontWeight="Bold" Foreground="#10B981"/>
+                                    <TextBlock x:Name="TxtCpuName" Text="Mendeteksi..." FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,3,0,2"/>
+                                    <TextBlock x:Name="TxtCpuSub" Text="-" FontSize="11" Foreground="#94A3B8"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="GRAPHICS (GPU)" FontSize="10" FontWeight="Bold" Foreground="#10B981"/>
+                                    <TextBlock x:Name="TxtGpuName" Text="Mendeteksi..." FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,3,0,2"/>
+                                    <TextBlock x:Name="TxtGpuSub" Text="-" FontSize="11" Foreground="#94A3B8"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="MEMORY (RAM)" FontSize="10" FontWeight="Bold" Foreground="#10B981"/>
+                                        <TextBlock x:Name="TxtRamSub" Text="-" FontSize="10" Foreground="#64748B" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <TextBlock x:Name="TxtRamValue" Text="Mendeteksi..." FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" Margin="0,3,0,2"/>
+                                    <TextBlock x:Name="TxtRamTopApps" Text="Top: -" FontSize="11" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="PENYIMPANAN GAME" FontSize="10" FontWeight="Bold" Foreground="#10B981"/>
+                                        <TextBlock x:Name="TxtDiskHealth" Text="-" FontSize="10" Foreground="#94A3B8" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <TextBlock x:Name="TxtDiskValue" Text="Mendeteksi..." FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,3,0,2"/>
+                                    <TextBlock x:Name="TxtDiskSub" Text="-" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                    <ProgressBar x:Name="ProgDiskSpace" Height="4" Minimum="0" Maximum="100" Value="0" Background="#2A3040" Foreground="#10B981" BorderThickness="0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="#1D212D" BorderBrush="#2A3040" BorderThickness="1" CornerRadius="8" Padding="8,6">
+                                <StackPanel>
+                                    <TextBlock Text="RUNTIME" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
+                                    <TextBlock x:Name="ChkRuntime" Text="-" FontSize="11" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="#1D212D" BorderBrush="#2A3040" BorderThickness="1" CornerRadius="8" Padding="8,6">
+                                <StackPanel>
+                                    <TextBlock Text="ASI &amp; SHV" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
+                                    <TextBlock x:Name="ChkShv" Text="-" FontSize="11" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="4" Background="#1D212D" BorderBrush="#2A3040" BorderThickness="1" CornerRadius="8" Padding="8,6">
+                                <StackPanel>
+                                    <TextBlock Text="SHVDOTNET" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
+                                    <TextBlock x:Name="ChkShvdn" Text="-" FontSize="11" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="6" Background="#1D212D" BorderBrush="#2A3040" BorderThickness="1" CornerRadius="8" Padding="8,6">
+                                <StackPanel>
+                                    <TextBlock Text="LIMIT PATCH" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
+                                    <TextBlock x:Name="ChkLimitPatch" Text="-" FontSize="11" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="8" Background="#1D212D" BorderBrush="#2A3040" BorderThickness="1" CornerRadius="8" Padding="8,6">
+                                <StackPanel>
+                                    <TextBlock Text="MODS / SCR" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
+                                    <TextBlock x:Name="ChkModsScripts" Text="-" FontSize="11" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="10" Background="#1D212D" BorderBrush="#2A3040" BorderThickness="1" CornerRadius="8" Padding="8,6">
+                                <StackPanel>
+                                    <TextBlock Text="DEFENDER" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
+                                    <TextBlock x:Name="ChkDefender" Text="-" FontSize="11" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource CardBorder}" Background="#1D212D" BorderBrush="#2A3040" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="TxtHeroStatus" Text="SIAP TESTING" FontSize="14" FontWeight="Bold" Foreground="#7DD3FC"/>
+                                    <TextBlock x:Name="TxtHeroDesc" Text="Pilih target executable, simulasi core CPU, dan opsi launch." FontSize="11" Foreground="#94A3B8" Margin="0,2,0,10"/>
+
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="TARGET LAUNCH" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                            <ComboBox x:Name="CmbLaunchTarget" Style="{StaticResource DarkCombo}" SelectedIndex="0">
+                                                <ComboBoxItem Content="Auto (GTAVLauncher / PlayGTAV)"/>
+                                                <ComboBoxItem Content="GTAVLauncher.exe"/>
+                                                <ComboBoxItem Content="PlayGTAV.exe"/>
+                                                <ComboBoxItem Content="GTA5.exe (Direct)"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="SIMULASI CPU CORE" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                            <ComboBox x:Name="CmbCoreSim" Style="{StaticResource DarkCombo}" SelectedIndex="0">
+                                                <ComboBoxItem Content="Full Threads (Asli PC)"/>
+                                                <ComboBoxItem Content="Simulasi Kentang (2C / 4T)"/>
+                                                <ComboBoxItem Content="Simulasi 4 Threads (4C)"/>
+                                                <ComboBoxItem Content="Simulasi 8 Threads"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="CPU PRIORITY" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                            <ComboBox x:Name="CmbPriority" Style="{StaticResource DarkCombo}" SelectedIndex="0">
+                                                <ComboBoxItem Content="Normal (Aman)"/>
+                                                <ComboBoxItem Content="Above Normal"/>
+                                                <ComboBoxItem Content="High"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="6"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="6"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <CheckBox x:Name="TglBoostPower" Grid.Row="0" Grid.Column="0" IsChecked="True" Style="{StaticResource ToggleSwitchStyle}" Foreground="#94A3B8" FontSize="11" Content="Boost Power Plan &amp; Affinity"/>
+                                        <CheckBox x:Name="TglPauseDisk" Grid.Row="0" Grid.Column="1" IsChecked="True" Style="{StaticResource ToggleSwitchStyle}" Foreground="#94A3B8" FontSize="11" Content="Jeda Service Disk Berat"/>
+                                        <CheckBox x:Name="TglSetDate2017" Grid.Row="2" Grid.Column="0" IsChecked="False" Style="{StaticResource ToggleSwitchStyle}" Foreground="#94A3B8" FontSize="11" Content="Set Tanggal 18/10/2017 (v1180)"/>
+                                        <CheckBox x:Name="TglRestoreDate" Grid.Row="2" Grid.Column="1" IsChecked="True" Style="{StaticResource ToggleSwitchStyle}" Foreground="#22C55E" FontSize="11" Content="Pulihkan Tanggal Setelah Selesai"/>
+                                        <CheckBox x:Name="TglAutoKill" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" IsChecked="True" Style="{StaticResource ToggleSwitchStyle}" Foreground="#94A3B8" FontSize="11" Content="Auto-Tutup GTA5/Launcher Nyangkut Sebelum Launch"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <Button x:Name="BtnLaunch" Grid.Column="1" Content="LAUNCH &amp; DEBUG" Style="{StaticResource PrimaryBtn}" MinWidth="185" VerticalAlignment="Center" Margin="16,0,0,0" Click="BtnLaunch_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Background="#1D212D">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse x:Name="WatchStatusDot" Grid.Column="0" Width="10" Height="10" Fill="#10B981" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtWatchStatus" Grid.Column="1" Text="WATCHDOG STANDBY - Siap memantau &amp; mengukur Boot Time" FontSize="12" FontWeight="SemiBold" Foreground="#F1F5F9"/>
+                                    <TextBlock x:Name="TxtWatchFreeze" Grid.Column="2" Text="Freeze: 0" FontSize="11" Foreground="#94A3B8"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="BOOT TIME" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
+                                        <TextBlock x:Name="TxtWatchBoot" Text="-" FontFamily="Consolas" FontSize="13" FontWeight="Bold" Foreground="#10B981"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="DURASI" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
+                                        <TextBlock x:Name="TxtWatchElapsed" Text="00:00:00" FontFamily="Consolas" FontSize="13" FontWeight="Bold" Foreground="#F1F5F9"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="RAM GTA5" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
+                                        <TextBlock x:Name="TxtWatchGtaRam" Text="- MB" FontFamily="Consolas" FontSize="13" FontWeight="Bold" Foreground="#38BDF8"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3">
+                                        <TextBlock Text="PEAK RAM" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
+                                        <TextBlock x:Name="TxtWatchPeakRam" Text="- MB" FontFamily="Consolas" FontSize="13" FontWeight="Bold" Foreground="#7DD3FC"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="FREE RAM" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
+                                        <TextBlock x:Name="TxtWatchFreeRam" Text="- MB" FontFamily="Consolas" FontSize="13" FontWeight="Bold" Foreground="#22C55E"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <ProgressBar x:Name="LaunchProgress" Height="5" Minimum="0" Maximum="4" Value="1" Background="#2A3040" Foreground="#F59E0B" BorderThickness="0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Grid Grid.Row="1" x:Name="PanelLiveLogs" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Sumber Log:" FontSize="12" FontWeight="SemiBold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="CmbLiveLogSource" Grid.Column="1" Style="{StaticResource DarkCombo}" SelectedIndex="0" SelectionChanged="CmbLiveLogSource_SelectionChanged">
+                                <ComboBoxItem Content="ScriptHookV.log"/>
+                                <ComboBoxItem Content="ScriptHookVDotNet.log"/>
+                                <ComboBoxItem Content="asiloader.log"/>
+                                <ComboBoxItem Content="launcher.log"/>
+                            </ComboBox>
+                            <CheckBox x:Name="ChkLiveErrorsOnly" Grid.Column="2" Content="Hanya Error/Warn" Style="{StaticResource ToggleSwitchStyle}" Foreground="#10B981" FontSize="11" Margin="14,0,0,0" Click="ChkLiveFilter_Click"/>
+                            <TextBlock x:Name="TxtLiveLogStatus" Grid.Column="3" Text="Auto-refresh aktif (1.5 dtk)" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0"/>
+                            <Button Grid.Column="4" Content="Refresh" Style="{StaticResource SecondaryBtn}" Padding="10,6" Click="BtnRefreshLiveLog_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" Background="#0B0D12" BorderBrush="#232836" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,14">
+                        <TextBox x:Name="TxtLiveLogViewer"
+                                 Background="Transparent"
+                                 Foreground="#F1F5F9"
+                                 BorderThickness="0"
+                                 FontFamily="Consolas"
+                                 FontSize="12"
+                                 IsReadOnly="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Auto"/>
+                    </Border>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal">
+                        <TextBlock Text="Buka Config Cepat:" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <Button Content="ScriptHookVDotNet.ini" Style="{StaticResource SecondaryBtn}" FontSize="11" Padding="9,6" Margin="0,0,6,0" Tag="ScriptHookVDotNet.ini" Click="BtnQuickEditConfig_Click"/>
+                        <Button Content="Menyoo.ini" Style="{StaticResource SecondaryBtn}" FontSize="11" Padding="9,6" Margin="0,0,6,0" Tag="menyooStuff\Menyoo.ini" Click="BtnQuickEditConfig_Click"/>
+                        <Button Content="enbseries.ini" Style="{StaticResource SecondaryBtn}" FontSize="11" Padding="9,6" Margin="0,0,6,0" Tag="enbseries.ini" Click="BtnQuickEditConfig_Click"/>
+                        <Button Content="settings.xml" Style="{StaticResource SecondaryBtn}" FontSize="11" Padding="9,6" Margin="0,0,6,0" Tag="__SETTINGS_XML__" Click="BtnQuickEditConfig_Click"/>
+                        <Button Content="commandline.txt" Style="{StaticResource SecondaryBtn}" FontSize="11" Padding="9,6" Tag="commandline.txt" Click="BtnQuickEditConfig_Click"/>
+                    </StackPanel>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" x:Name="PanelGraphics" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="Preset Cepat &amp; Backup settings.xml" FontSize="14" FontWeight="SemiBold" Foreground="#F1F5F9"/>
+                                    <TextBlock x:Name="TxtGraphicsCurrent" Text="Config: -" FontSize="11" Foreground="#10B981"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Kentang 720p" Style="{StaticResource WarnBtn}" Margin="0,0,6,0" Click="BtnPresetPotato_Click"/>
+                                <Button Grid.Column="2" Content="Standar 768p" Style="{StaticResource SecondaryBtn}" Margin="0,0,6,0" Click="BtnPresetStandard_Click"/>
+                                <Button Grid.Column="3" Content="High 1080p" Style="{StaticResource SuccessBtn}" Margin="0,0,6,0" Click="BtnPresetHigh_Click"/>
+                                <Button x:Name="BtnRestoreSettings" Grid.Column="4" Content="Pulihkan Backup" Style="{StaticResource SecondaryBtn}" Click="BtnRestoreSettings_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Advanced Graphics Editor (settings.xml Manual)" FontSize="14" FontWeight="SemiBold" Foreground="#10B981" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Muat dari settings.xml" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,0" Click="BtnLoadAdvGfx_Click"/>
+                                    <Button Grid.Column="2" Content="Simpan ke settings.xml" Style="{StaticResource PrimaryBtn}" Padding="14,7" FontSize="12" Click="BtnSaveAdvGfx_Click"/>
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="8"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="8"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="8"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="8"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <StackPanel Grid.Row="0" Grid.Column="0">
+                                        <TextBlock Text="Resolusi (Lebar x Tinggi)" FontSize="10" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="18"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="TxtGfxWidth" Grid.Column="0" Text="1280" Style="{StaticResource DarkTextBox}"/>
+                                            <TextBlock Grid.Column="1" Text="x" Foreground="#64748B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="TxtGfxHeight" Grid.Column="2" Text="720" Style="{StaticResource DarkTextBox}"/>
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="0" Grid.Column="2">
+                                        <TextBlock Text="DirectX Version" FontSize="10" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="CmbGfxDx" Style="{StaticResource DarkCombo}" SelectedIndex="2">
+                                            <ComboBoxItem Content="DirectX 10 (0)"/>
+                                            <ComboBoxItem Content="DirectX 10.1 (1)"/>
+                                            <ComboBoxItem Content="DirectX 11 (2)"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="0" Grid.Column="4">
+                                        <TextBlock Text="Screen Mode" FontSize="10" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="CmbGfxWindowed" Style="{StaticResource DarkCombo}" SelectedIndex="0">
+                                            <ComboBoxItem Content="Fullscreen (0)"/>
+                                            <ComboBoxItem Content="Windowed (1)"/>
+                                            <ComboBoxItem Content="Borderless (2)"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="2" Grid.Column="0">
+                                        <TextBlock Text="Texture Quality" FontSize="10" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="CmbGfxTex" Style="{StaticResource DarkCombo}" SelectedIndex="0">
+                                            <ComboBoxItem Content="Normal (0)"/>
+                                            <ComboBoxItem Content="High (1)"/>
+                                            <ComboBoxItem Content="Very High (2)"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="2" Grid.Column="2">
+                                        <TextBlock Text="Shader Quality" FontSize="10" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="CmbGfxShader" Style="{StaticResource DarkCombo}" SelectedIndex="0">
+                                            <ComboBoxItem Content="Normal (0)"/>
+                                            <ComboBoxItem Content="High (1)"/>
+                                            <ComboBoxItem Content="Very High (2)"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="2" Grid.Column="4">
+                                        <TextBlock Text="Shadow Quality" FontSize="10" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="CmbGfxShadow" Style="{StaticResource DarkCombo}" SelectedIndex="0">
+                                            <ComboBoxItem Content="Off / Min (0)"/>
+                                            <ComboBoxItem Content="Normal (1)"/>
+                                            <ComboBoxItem Content="High (2)"/>
+                                            <ComboBoxItem Content="Very High (3)"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="4" Grid.Column="0">
+                                        <TextBlock Text="Reflection Quality" FontSize="10" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="CmbGfxRefl" Style="{StaticResource DarkCombo}" SelectedIndex="0">
+                                            <ComboBoxItem Content="Normal (0)"/>
+                                            <ComboBoxItem Content="High (1)"/>
+                                            <ComboBoxItem Content="Very High (2)"/>
+                                            <ComboBoxItem Content="Ultra (3)"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="4" Grid.Column="2">
+                                        <TextBlock Text="Grass Quality" FontSize="10" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="CmbGfxGrass" Style="{StaticResource DarkCombo}" SelectedIndex="0">
+                                            <ComboBoxItem Content="Normal (0)"/>
+                                            <ComboBoxItem Content="High (1)"/>
+                                            <ComboBoxItem Content="Very High (2)"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="4" Grid.Column="4">
+                                        <TextBlock Text="PostFX Quality" FontSize="10" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="CmbGfxPostFx" Style="{StaticResource DarkCombo}" SelectedIndex="0">
+                                            <ComboBoxItem Content="Normal (0)"/>
+                                            <ComboBoxItem Content="High (1)"/>
+                                            <ComboBoxItem Content="Very High (2)"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="6" Grid.Column="0">
+                                        <TextBlock Text="Anisotropic Filtering" FontSize="10" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="CmbGfxAf" Style="{StaticResource DarkCombo}" SelectedIndex="0">
+                                            <ComboBoxItem Content="Off (0)"/>
+                                            <ComboBoxItem Content="2x"/>
+                                            <ComboBoxItem Content="4x"/>
+                                            <ComboBoxItem Content="8x"/>
+                                            <ComboBoxItem Content="16x"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="6" Grid.Column="2">
+                                        <TextBlock Text="MSAA Anti-Aliasing" FontSize="10" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="CmbGfxMsaa" Style="{StaticResource DarkCombo}" SelectedIndex="0">
+                                            <ComboBoxItem Content="Off (0)"/>
+                                            <ComboBoxItem Content="2x MSAA"/>
+                                            <ComboBoxItem Content="4x MSAA"/>
+                                            <ComboBoxItem Content="8x MSAA"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="6" Grid.Column="4" VerticalAlignment="Bottom">
+                                        <CheckBox x:Name="ChkGfxVsync" Content="VSync Aktif" Style="{StaticResource ToggleSwitchStyle}" Foreground="#F1F5F9" FontSize="11" Margin="0,0,0,4"/>
+                                        <CheckBox x:Name="ChkGfxFxaa" Content="FXAA Aktif" Style="{StaticResource ToggleSwitchStyle}" Foreground="#F1F5F9" FontSize="11"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="5">
+                                        <Grid>
+                                            <TextBlock Text="Population Density &amp; Variety (0% = Ringan/Sepi, 100% = Ramai):" FontSize="11" Foreground="#94A3B8"/>
+                                            <TextBlock x:Name="TxtGfxDensityVal" Text="50%" FontSize="11" FontWeight="Bold" Foreground="#10B981" HorizontalAlignment="Right"/>
+                                        </Grid>
+                                        <Slider x:Name="SldGfxDensity" Minimum="0" Maximum="100" Value="50" TickFrequency="10" IsSnapToTickEnabled="True" Margin="0,4,0,0" ValueChanged="SldGfxDensity_ValueChanged"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="commandline.txt Builder (Parameter Launch Resmi GTA V)" FontSize="14" FontWeight="SemiBold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Hapus commandline.txt" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,0" Click="BtnDeleteCmdline_Click"/>
+                                    <Button Grid.Column="2" Content="Simpan commandline.txt" Style="{StaticResource SuccessBtn}" Click="BtnSaveCmdline_Click"/>
+                                </Grid>
+
+                                <WrapPanel Margin="0,0,0,14">
+                                    <CheckBox x:Name="CmdWindowed" Content="-windowed" Style="{StaticResource FeatureCheckBox}" Margin="0,0,14,6"/>
+                                    <CheckBox x:Name="CmdBorderless" Content="-noborder" Style="{StaticResource FeatureCheckBox}" Margin="0,0,14,6"/>
+                                    <CheckBox x:Name="CmdIgnoreGpu" Content="-ignoreDifferentVideoCard" Style="{StaticResource FeatureCheckBox}" Margin="0,0,14,6"/>
+                                    <CheckBox x:Name="CmdNoDof" Content="-noInGameDOF" Style="{StaticResource FeatureCheckBox}" Margin="0,0,14,6"/>
+                                    <CheckBox x:Name="CmdMinSettings" Content="-useMinimumSettings" Style="{StaticResource FeatureCheckBox}" Margin="0,0,14,6"/>
+                                    <CheckBox x:Name="CmdSafemode" Content="-safemode" Style="{StaticResource FeatureCheckBox}" Margin="0,0,14,6"/>
+                                    <CheckBox x:Name="CmdDx10" Content="-DX10" Style="{StaticResource FeatureCheckBox}" Margin="0,0,14,6" Click="CmdDx10_Click"/>
+                                    <CheckBox x:Name="CmdDx11" Content="-DX11" Style="{StaticResource FeatureCheckBox}" Margin="0,0,14,6" Click="CmdDx11_Click"/>
+                                    <CheckBox x:Name="CmdDisableHt" Content="-disableHyperthreading" Style="{StaticResource FeatureCheckBox}" Margin="0,0,14,6"/>
+                                </WrapPanel>
+
+                                <TextBlock x:Name="TxtCmdlineStatus" Text="commandline.txt belum dimuat." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="Parameter Tambahan / Custom (contoh: -width 1280 -height 720 -verify):" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtCmdCustom" Style="{StaticResource DarkTextBox}" FontFamily="Consolas"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Grid Grid.Row="1" x:Name="PanelMods" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource CardBorder}" Background="#1D212D" BorderBrush="#2A3040" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock x:Name="TxtVanillaTotalTitle" Text="Mode Vanilla Total (Matikan Semua Mod)" FontSize="14" FontWeight="SemiBold" Foreground="#F1F5F9"/>
+                                <TextBlock x:Name="TxtVanillaTotalDesc" Text="Rename dinput8.dll (.disabled) &amp; folder mods (mods_disabled) dalam 1 klik." FontSize="11" Foreground="#94A3B8" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <Button x:Name="BtnVanillaTotal" Grid.Column="1" Content="Mode Vanilla Total" Style="{StaticResource WarnBtn}" Click="BtnVanillaTotal_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="12,9" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="Daftar Mod, ASI, Core Hook &amp; Limit Adjuster" FontSize="14" FontWeight="SemiBold" Foreground="#F1F5F9"/>
+                                <TextBlock x:Name="TxtModsSummary" Text="Memindai..." FontSize="11" Foreground="#94A3B8"/>
+                            </StackPanel>
+                            <Button x:Name="BtnModsUnblock" Grid.Column="1" Content="Unblock Mod" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,0" Click="BtnUnblock_Click"/>
+                            <Button Grid.Column="2" Content="Buka Folder Game" Style="{StaticResource SecondaryBtn}" Click="BtnOpenGameFolder_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="8">
+                        <ListBox x:Name="ModItemsList" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0,0,0,6"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <ContentPresenter/>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#0B0D12" BorderBrush="#2A3040" BorderThickness="1" CornerRadius="8" Padding="11,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="105"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0" Background="#1E293B" CornerRadius="5" Padding="6,3" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Category, Converter={StaticResource LocalizedTextConverter}}" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" Margin="8,0,12,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Detail, Converter={StaticResource LocalizedTextConverter}}" FontSize="11" Foreground="#64748B" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="2" Text="{Binding StatusText, Converter={StaticResource LocalizedTextConverter}}" Foreground="{Binding StatusBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,14,0"/>
+
+                                            <CheckBox Grid.Column="3"
+                                                      Style="{StaticResource ToggleSwitchStyle}"
+                                                      IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                                      Visibility="{Binding ToggleVisibility}"
+                                                      Tag="{Binding}"
+                                                      Click="ModToggle_Click"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Row="1" x:Name="PanelOpenIv" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <TextBlock x:Name="TxtOpenIvStatus" Text="Siap - Engine OpenIV RPF7" FontSize="14" FontWeight="SemiBold" Foreground="#10B981"/>
+                                <TextBlock Text="Explorer arsip, DLC add-on, dan installer paket .oiv khusus GTA V Legacy" FontSize="10.5" Foreground="#94A3B8" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Buka update.rpf" Style="{StaticResource SecondaryBtn}" Margin="0,0,6,0" Click="BtnOpenModsUpdateRpf_Click"/>
+                            <Button Grid.Column="2" Content="Pilih .rpf..." Style="{StaticResource SecondaryBtn}" Margin="0,0,6,0" Click="BtnBrowseRpf_Click"/>
+                            <Button Grid.Column="3" Content="Cek Konflik dlclist.xml" Style="{StaticResource SecondaryBtn}" Click="BtnScanDlcConflicts_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="370"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0" Margin="2,0,2,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="220"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="TxtRpfCurrentPath" Text="Belum ada arsip RPF terbuka" FontSize="11" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBox x:Name="TxtRpfSearch" Grid.Column="1" Style="{StaticResource DarkTextBox}" ToolTip="Cari nama file di seluruh arsip" TextChanged="TxtRpfSearch_TextChanged"/>
+                                </Grid>
+
+                                <ListBox x:Name="RpfEntriesList" Grid.Row="1" Background="#0B0D12" BorderBrush="#2A3040" Foreground="#F1F5F9" ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="RpfEntriesList_MouseDoubleClick">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Padding" Value="2"/>
+                                            <Setter Property="Margin" Value="0,0,0,2"/>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="3,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="55"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="80"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding TypeBadge}" FontSize="9" FontWeight="Bold" Foreground="#10B981" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontSize="10" Foreground="#64748B" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+
+                                <WrapPanel Grid.Row="2" Margin="0,14,0,0" HorizontalAlignment="Right">
+                                    <Button Content="Extract" Style="{StaticResource SecondaryBtn}" Margin="0,0,6,0" Click="BtnRpfExtract_Click"/>
+                                    <Button Content="Import/Replace" Style="{StaticResource SuccessBtn}" Margin="0,0,6,0" Click="BtnRpfImport_Click"/>
+                                    <Button Content="Delete" Style="{StaticResource DangerBtn}" Click="BtnRpfDelete_Click"/>
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+
+                        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" Padding="0,0,2,0">
+                            <StackPanel>
+                                <Border Style="{StaticResource CardBorder}" AllowDrop="True" Drop="OpenIvDropZone_Drop" Background="#1D212D">
+                                    <StackPanel>
+                                        <TextBlock Text="INSTALL MOD | .OIV / DLC / ZIP / RAR / 7z" FontSize="11" FontWeight="Bold" Foreground="#10B981"/>
+                                        <TextBlock Text="Ekstrak otomatis. Nama pack asli dicocokkan dengan dlc.rpf sebelum dipasang dan didaftarkan ke dlclist.xml; nama yang tidak cocok ditolak." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,8"/>
+                                        <WrapPanel>
+                                            <Button Content="Pilih .oiv..." Style="{StaticResource SecondaryBtn}" Margin="0,0,6,0" Click="BtnPickOiv_Click"/>
+                                            <Button Content="Pilih RPF / Arsip..." Style="{StaticResource SuccessBtn}" Margin="0,0,6,0" Click="BtnPickAddonArchive_Click"/>
+                                            <Button Content="Pilih Folder..." Style="{StaticResource SecondaryBtn}" Click="BtnPickAddonFolder_Click"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="PREVIEW PAKET .OIV" FontSize="11" FontWeight="Bold" Foreground="#38BDF8"/>
+                                        <TextBlock x:Name="TxtOivMeta" Text="Belum ada paket dipilih." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,5,0,6"/>
+                                        <TextBox x:Name="TxtOivPreviewOps" Style="{StaticResource DarkTextBox}" FontFamily="Consolas" FontSize="10" Height="110" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                                        <Button x:Name="BtnInstallOiv" Content="Install Paket .OIV ke mods" Style="{StaticResource WarnBtn}" IsEnabled="False" Margin="0,14,0,0" Click="BtnInstallOiv_Click"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="RIWAYAT INSTALL / ROLLBACK" FontSize="11" FontWeight="Bold" Foreground="#10B981" Margin="0,0,0,6"/>
+                                        <ListBox x:Name="OivHistoryList" Background="Transparent" BorderThickness="0" MaxHeight="220" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <ListBox.ItemContainerStyle>
+                                                <Style TargetType="ListBoxItem">
+                                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                    <Setter Property="Padding" Value="0"/>
+                                                    <Setter Property="Margin" Value="0,0,0,5"/>
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="ListBoxItem">
+                                                                <ContentPresenter/>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </ListBox.ItemContainerStyle>
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="#0B0D12" BorderBrush="#2A3040" BorderThickness="1" CornerRadius="7" Padding="7">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                                <TextBlock Text="{Binding PackageName}" FontSize="10.5" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Text="{Binding InstalledAt}" FontSize="9.5" Foreground="#64748B"/>
+                                                            </StackPanel>
+                                                            <Button Grid.Column="1" Content="Rollback" Tag="{Binding}" Style="{StaticResource DangerBtn}" Padding="8,5" FontSize="10" Click="BtnUninstallOiv_Click"/>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" x:Name="PanelVehicleConverter" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0">
+                                    <TextBlock Text="FiveM / Raw Vehicle to Single Player DLC" FontSize="16" FontWeight="SemiBold" Foreground="#F1F5F9"/>
+                                    <TextBlock Text="Scan resource, car pack, folder, ZIP, RAR, atau 7z; preview model dan metadata sebelum membuat paket RPF7." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                </StackPanel>
+                                <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <Button x:Name="BtnVehicleAddFolder" Content="Tambah Folder" Style="{StaticResource SecondaryBtn}" Margin="0,0,6,0" Click="BtnVehicleAddFolder_Click"/>
+                                    <Button x:Name="BtnVehicleAddArchives" Content="Tambah Arsip..." Style="{StaticResource SecondaryBtn}" Margin="0,0,6,0" Click="BtnVehicleAddArchives_Click"/>
+                                    <Button x:Name="BtnVehicleClearSources" Content="Bersihkan" Style="{StaticResource DangerBtn}" Click="BtnVehicleClearSources_Click"/>
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="VehicleDlcDropZone" Style="{StaticResource CardBorder}" AllowDrop="True"
+                                DragEnter="VehicleDlcDropZone_DragEnter" DragOver="VehicleDlcDropZone_DragOver"
+                                Drop="VehicleDlcDropZone_Drop" Margin="0,0,0,14" Background="#1D212D">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="DROP FOLDER / ZIP / RAR / 7z DI SINI" FontSize="13" FontWeight="SemiBold" Foreground="#10B981" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Drop beberapa folder atau arsip sekaligus untuk batch scan. Folder juga dapat ditambahkan satu per satu." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="SUMBER KONVERSI" FontSize="11" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,6"/>
+                                <ListBox x:Name="VehicleDlcSourcesList" Height="88" Background="#0B0D12" BorderBrush="#2A3040"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Padding" Value="3"/>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="11" FontWeight="SemiBold" Foreground="#F1F5F9"/>
+                                                    <TextBlock Text="{Binding FullPath}" FontSize="9.5" Foreground="#64748B" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="Hapus" Tag="{Binding FullPath}" Style="{StaticResource DangerBtn}" Padding="8,4" FontSize="10" Click="BtnVehicleRemoveSource_Click"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Nama folder DLC" FontSize="10.5" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                    <TextBox x:Name="TxtVehicleConverterDlcName" Style="{StaticResource DarkTextBox}"
+                                             ToolTip="Otomatis dibersihkan menjadi lowercase, huruf, angka, dan underscore"
+                                             TextChanged="VehicleConverterDlcName_TextChanged"/>
+                                    <TextBlock x:Name="TxtVehicleDlcConflictStatus" Text="Tambahkan sumber untuk memeriksa konflik." FontSize="10" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Nama spawn override (opsional; satu kendaraan)" FontSize="10.5" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                    <TextBox x:Name="TxtVehicleConverterSpawnName" Style="{StaticResource DarkTextBox}"
+                                             ToolTip="Mengganti modelName, txdName, dan nama file resource kendaraan tunggal"/>
+                                    <TextBlock x:Name="TxtVehicleScanSummary" Text="Belum ada hasil scan." FontSize="10" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="OPSI KONVERSI LANJUTAN" FontSize="11" FontWeight="Bold" Foreground="#10B981" Margin="0,0,0,10"/>
+                                <WrapPanel>
+                                    <CheckBox x:Name="TglVehicleAutoInstall" Content="Auto-install ke mods" Style="{StaticResource ToggleSwitchStyle}" IsChecked="True"
+                                              Checked="VehicleInstallToGameRoot_Changed" Unchecked="VehicleInstallToGameRoot_Changed" Margin="0,0,18,8"/>
+                                    <CheckBox x:Name="TglVehicleInstallToGameRoot" Content="Pasang ke root game" Style="{StaticResource ToggleSwitchStyle}"
+                                              IsEnabled="{Binding IsChecked, ElementName=TglVehicleAutoInstall}" Checked="VehicleInstallToGameRoot_Changed"
+                                              Unchecked="VehicleInstallToGameRoot_Changed" Margin="0,0,18,8"/>
+                                    <CheckBox x:Name="TglVehicleAutoRegister" Content="Daftarkan ke dlclist.xml" Style="{StaticResource ToggleSwitchStyle}" IsChecked="True"
+                                              IsEnabled="{Binding IsChecked, ElementName=TglVehicleAutoInstall}" Margin="0,0,18,8"/>
+                                    <CheckBox x:Name="TglVehicleNormalizeXml" Content="Normalisasi encoding &amp; validasi XML" Style="{StaticResource ToggleSwitchStyle}" IsChecked="True" Margin="0,0,18,8"/>
+                                    <CheckBox x:Name="TglVehicleIncludeAudio" Content="Kemas custom audio" Style="{StaticResource ToggleSwitchStyle}" IsChecked="True" Margin="0,0,18,8"/>
+                                    <CheckBox x:Name="TglVehicleSpawnNames" Content="Buat spawn_names.txt" Style="{StaticResource ToggleSwitchStyle}" IsChecked="True" Margin="0,0,18,8"/>
+                                </WrapPanel>
+                                <TextBlock Text="Validasi menormalisasi UTF-8 dan karakter kontrol. Tag penutup yang hilang hanya ditambahkan di akhir file bila nesting tetap valid; struktur ambigu tetap ditolak dan dilaporkan." FontSize="10" Foreground="#64748B" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="12">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="PREVIEW KENDARAAN" FontSize="11" FontWeight="Bold" Foreground="#38BDF8"/>
+                                        <TextBlock Text="Spawn name dibaca dari vehicles.meta; jika tidak tersedia, nama diambil dari file model." FontSize="10" Foreground="#64748B" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtVehicleResourceCounts" Grid.Column="1" Text="YFT 0 | YTD 0 | Audio 0 | META 0" FontSize="10" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                                </Grid>
+                                <ListView x:Name="VehicleDlcPreviewList" Height="178" Background="#0B0D12" BorderBrush="#2A3040"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListView.Resources>
+                                        <Style TargetType="GridViewColumnHeader">
+                                            <Setter Property="Background" Value="#161922"/>
+                                            <Setter Property="Foreground" Value="#94A3B8"/>
+                                            <Setter Property="BorderBrush" Value="#2A3040"/>
+                                            <Setter Property="Padding" Value="8,6"/>
+                                        </Style>
+                                    </ListView.Resources>
+                                    <ListView.ItemContainerStyle>
+                                        <Style TargetType="ListViewItem">
+                                            <Setter Property="Foreground" Value="#F1F5F9"/>
+                                            <Setter Property="Padding" Value="6,4"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="#222736"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter Property="Background" Value="#1E293B"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ListView.ItemContainerStyle>
+                                    <ListView.View>
+                                        <GridView>
+                                            <GridViewColumn Header="Spawn Name" DisplayMemberBinding="{Binding SpawnName}" Width="280"/>
+                                            <GridViewColumn Header="Model (.yft)" DisplayMemberBinding="{Binding ModelFileCount}" Width="120"/>
+                                            <GridViewColumn Header="Texture (.ytd)" DisplayMemberBinding="{Binding TextureFileCount}" Width="130"/>
+                                            <GridViewColumn Header="Audio" DisplayMemberBinding="{Binding AudioFileCount}" Width="85"/>
+                                            <GridViewColumn Header="META terkait" DisplayMemberBinding="{Binding MetadataFileCount}" Width="110"/>
+                                        </GridView>
+                                    </ListView.View>
+                                </ListView>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <TextBlock Text="PROGRES &amp; HASIL" FontSize="11" FontWeight="Bold" Foreground="#10B981"/>
+                                        <TextBlock x:Name="TxtVehicleConverterStatus" Text="Pilih atau drop sumber untuk memulai." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,10,0"/>
+                                    </StackPanel>
+                                    <Button x:Name="BtnVehicleOpenOutput" Grid.Column="1" Content="Buka Folder DLC" Style="{StaticResource SecondaryBtn}" IsEnabled="False" Margin="0,0,6,0" Click="BtnVehicleOpenOutput_Click"/>
+                                    <Button x:Name="BtnVehicleCancel" Grid.Column="2" Content="Batalkan" Style="{StaticResource DangerBtn}" IsEnabled="False" Margin="0,0,6,0" Click="BtnVehicleCancel_Click"/>
+                                    <Button x:Name="BtnVehicleBuild" Grid.Column="3" Content="Konversi &amp; Pasang" Style="{StaticResource SuccessBtn}" IsEnabled="False" Click="BtnVehicleBuild_Click"/>
+                                </Grid>
+                                <ProgressBar x:Name="VehicleDlcProgressBar" Height="8" Minimum="0" Maximum="100" Value="0" Margin="0,10,0,8"/>
+                                <TextBox x:Name="TxtVehicleConverterLog" Style="{StaticResource DarkTextBox}" FontFamily="Consolas" FontSize="10" Height="120"
+                                         IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                                <TextBlock x:Name="TxtVehicleBuildResult" Text="Hasil konversi akan ditampilkan di sini." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="RIWAYAT KONVERSI / ROLLBACK" FontSize="11" FontWeight="Bold" Foreground="#10B981" Margin="0,0,0,6"/>
+                                <TextBlock Text="Rollback dilakukan dari instalasi terbaru ke yang lebih lama untuk menjaga perubahan dlclist.xml lainnya." FontSize="10" Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,7"/>
+                                <ListBox x:Name="VehicleDlcHistoryList" Background="Transparent" BorderThickness="0" MaxHeight="220"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#0B0D12" BorderBrush="#2A3040" BorderThickness="1" CornerRadius="7" Padding="8" Margin="0,0,0,5">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding DlcName}" FontSize="10.5" FontWeight="SemiBold" Foreground="#F1F5F9"/>
+                                                        <TextBlock Text="{Binding InstalledAt}" FontSize="9.5" Foreground="#64748B"/>
+                                                        <TextBlock Text="{Binding Status}" FontSize="9.5" Foreground="#38BDF8"/>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Content="Rollback" Tag="{Binding Id}" Style="{StaticResource DangerBtn}" Padding="8,5" FontSize="10"
+                                                            IsEnabled="{Binding CanRollback}" Click="BtnVehicleRollback_Click"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer Grid.Row="1" x:Name="PanelGameConfig" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Background="#1D212D" BorderBrush="#2A3040" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="GameConfig XML Manager" FontSize="14" FontWeight="Bold" Foreground="#10B981"/>
+                                <TextBlock Text="Deteksi dari common\data\gameconfig.xml di update.rpf, validasi struktur XML, edit dan simpan hanya ke salinan mods. Validasi struktur tidak menjamin kompatibilitas game/mod." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="DETEKSI ARSIP &amp; VALIDASI" FontSize="11" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,6"/>
+                                <TextBox x:Name="TxtGameConfigReport" Style="{StaticResource DarkTextBox}" IsReadOnly="True" Height="128" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                                <TextBlock x:Name="TxtGameConfigSource" Text="Belum ada GameConfig yang dimuat." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="EDITOR GAMECONFIG.XML" FontSize="11" FontWeight="Bold" Foreground="#10B981" Margin="0,0,0,14"/>
+                                <WrapPanel Margin="0,0,0,14">
+                                    <Button x:Name="BtnGameConfigScan" Content="Scan &amp; Load Active" Style="{StaticResource SecondaryBtn}" Margin="0,0,6,6" Click="BtnGameConfigScan_Click"/>
+                                    <Button x:Name="BtnGameConfigLoadOriginal" Content="Load Stock Original" Style="{StaticResource SecondaryBtn}" Margin="0,0,6,6" Click="BtnGameConfigLoadOriginal_Click"/>
+                                    <Button x:Name="BtnGameConfigValidate" Content="Validate XML" Style="{StaticResource SecondaryBtn}" Margin="0,0,6,6" Click="BtnGameConfigValidate_Click"/>
+                                    <Button x:Name="BtnGameConfigBackup" Content="Backup Original" Style="{StaticResource SecondaryBtn}" Margin="0,0,6,6" Click="BtnGameConfigBackup_Click"/>
+                                    <Button x:Name="BtnGameConfigRestoreStock" Content="Restore Stock to mods" Style="{StaticResource WarnBtn}" Margin="0,0,6,6" Click="BtnGameConfigRestoreStock_Click"/>
+                                    <Button x:Name="BtnGameConfigSave" Content="Save to mods" Style="{StaticResource SuccessBtn}" Margin="0,0,6,6" Click="BtnGameConfigSave_Click"/>
+                                    <Button x:Name="BtnOpenGameConfigBackups" Content="Open Backup Folder" Style="{StaticResource SecondaryBtn}" Margin="0,0,6,6" Click="BtnOpenGameConfigBackups_Click"/>
+                                </WrapPanel>
+
+                                <TextBox x:Name="TxtGameConfigEditor" Style="{StaticResource DarkTextBox}" FontFamily="Consolas" FontSize="11" Height="390" AcceptsReturn="True" AcceptsTab="True" SpellCheck.IsEnabled="False" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" TextChanged="TxtGameConfigEditor_TextChanged"/>
+
+                                <TextBlock Text="Riwayat Backup" FontSize="10.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,8,0,4"/>
+                                <WrapPanel>
+                                    <ComboBox x:Name="CmbGameConfigBackups" Style="{StaticResource DarkCombo}" MinWidth="300" MaxWidth="520" DisplayMemberPath="DisplayName"/>
+                                    <Button x:Name="BtnGameConfigRestoreBackup" Content="Restore Selected Backup" Style="{StaticResource DangerBtn}" Margin="8,0,0,0" Click="BtnGameConfigRestoreBackup_Click"/>
+                                </WrapPanel>
+
+                                <TextBox x:Name="TxtGameConfigValidation" Style="{StaticResource DarkTextBox}" IsReadOnly="True" Height="70" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Margin="0,14,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer Grid.Row="1" x:Name="PanelDevTools" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Background="#1D212D" BorderBrush="#2A3040" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Customer Build Prep &amp; Laporan Serah Terima" FontSize="14" FontWeight="Bold" Foreground="#10B981" Margin="0,0,0,14"/>
+
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Clean &amp; Prep For Customer (1-Klik Bersih-Bersih)" FontSize="12" FontWeight="SemiBold" Foreground="#F1F5F9"/>
+                                        <TextBlock Text="Hapus log sisa testing (ScriptHookV.log, SHVDN.log, asiloader.log, APEX-V_Logs, *.mdmp) sebelum copy ke pembeli." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="Bersihkan Sekarang" Style="{StaticResource WarnBtn}" Margin="10,0,0,0" Click="BtnCleanForCustomer_Click"/>
+                                </Grid>
+
+                                <Border Height="1" Background="#2A3040" Margin="0,4,0,8"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Export Laporan Serah Terima (.txt)" FontSize="12" FontWeight="SemiBold" Foreground="#F1F5F9"/>
+                                        <TextBlock Text="Simpan bukti spek PC pembeli, suhu disk, status Vanilla/Modded &amp; file game ke Desktop." FontSize="11" Foreground="#94A3B8"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="Export Laporan (.txt)" Style="{StaticResource SuccessBtn}" Margin="10,0,0,0" Click="BtnExportReport_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Pemeriksaan File Inti GTA V Legacy" FontSize="14" FontWeight="SemiBold" Foreground="#F1F5F9"/>
+                                        <TextBlock Text="Periksa keberadaan dan ukuran file inti. Tidak memverifikasi isi file atau checksum resmi." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Button x:Name="BtnVerifyCore" Grid.Column="1" Content="Periksa File Inti" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,0" Click="BtnVerifyCore_Click" ToolTip="Pemeriksaan baca-saja; tidak mengubah file game."/>
+                                </Grid>
+                                <TextBox x:Name="TxtIntegrityOutput" Style="{StaticResource DarkTextBox}" FontFamily="Consolas" FontSize="11.5" MinHeight="190" MaxHeight="290" IsReadOnly="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Text="Pilih 'Periksa File Inti' untuk memulai pemeriksaan baca-saja."/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="Time Machine, Service Recovery &amp; Keamanan Dev" FontSize="14" FontWeight="SemiBold" Foreground="#38BDF8" Margin="0,0,0,14"/>
+
+                                <WrapPanel Margin="0,0,0,14">
+                                    <Button Content="Set Tanggal 18/10/2017" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Click="BtnForceDate2017_Click"/>
+                                    <Button Content="Pulihkan Tanggal &amp; Resync Now" Style="{StaticResource SuccessBtn}" Margin="0,0,8,6" Click="BtnForceRestoreDate_Click"/>
+                                    <Button Content="Install Runtime Wajib" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Click="BtnInstallRuntimes_Click"/>
+                                    <Button Content="Tambah Defender Exclusion" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Click="BtnDefender_Click"/>
+                                    <Button Content="Force Restore Service/Power" Style="{StaticResource WarnBtn}" Margin="0,0,8,6" Click="BtnForceRestoreAll_Click"/>
+                                </WrapPanel>
+
+                                <Border Height="1" Background="#2A3040" Margin="0,2,0,10"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <TextBlock Text="PIN Lock Developer (Opsional)" FontSize="12" FontWeight="SemiBold" Foreground="#F1F5F9"/>
+                                        <TextBlock x:Name="TxtPinStatus" Text="Status: Nonaktif (langsung masuk)" FontSize="11" Foreground="#64748B"/>
+                                    </StackPanel>
+                                    <TextBox x:Name="TxtNewPin" Grid.Column="1" Style="{StaticResource DarkTextBox}" MaxLength="12" Margin="0,0,8,0"/>
+                                    <Button Grid.Column="2" Content="Pasang PIN" Style="{StaticResource SecondaryBtn}" Margin="0,0,6,0" Click="BtnSetPin_Click"/>
+                                    <Button Grid.Column="3" Content="Hapus PIN" Style="{StaticResource SecondaryBtn}" Click="BtnClearPin_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Grid Grid.Row="1" x:Name="PanelLogs" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="#0B0D12" BorderBrush="#232836" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,0,0,14">
+                        <ListBox x:Name="LogListBox" Background="Transparent" BorderThickness="0" FontFamily="Consolas" FontSize="12" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="4,2"/>
+                                    <Setter Property="Focusable" Value="False"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <ContentPresenter/>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Text, Converter={StaticResource LocalizedTextConverter}}" Foreground="{Binding Color}" TextWrapping="Wrap"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,14">
+                        <Button x:Name="BtnCopyLogs" Content="Salin Laporan ke Clipboard" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,0" Click="BtnCopyLogs_Click"/>
+                        <Button x:Name="BtnOpenLogs" Content="Buka Folder APEX-V_Logs" Style="{StaticResource SecondaryBtn}" Click="BtnOpenLogs_Click"/>
+                    </StackPanel>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" x:Name="PanelCredits" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Background="#1D212D" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="APEX-V DEVELOPER EDITION" FontSize="10" FontWeight="Bold" Foreground="#38BDF8"/>
+                                    <TextBlock Text="Tools for GTA V Legacy mod management and development." FontSize="16" FontWeight="SemiBold" Foreground="#F1F5F9" Margin="0,5,0,3"/>
+                                    <TextBlock Text="OpenIV archive tools, DLC setup, configuration editing, diagnostics, and launch utilities in one desktop application." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Background="#064E3B" BorderBrush="#10B981" BorderThickness="1" CornerRadius="12" Padding="14,8" VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <TextBlock Text="VERSION 1.9.20" FontSize="11" FontWeight="Bold" Foreground="#A7F3D0"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="IDE &amp; KONSEP" FontSize="10" FontWeight="Bold" Foreground="#64748B"/>
+                                    <TextBlock Text="ASNF Techno Lab" FontSize="16" FontWeight="Bold" Foreground="#10B981" Margin="0,6,0,2"/>
+                                    <TextBlock Text="M. Nabil Irza Prawira" FontSize="12" Foreground="#F1F5F9"/>
+                                    <TextBlock Text="Konsep dan arah produk APEX-V." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="PENGEMBANGAN &amp; ASISTENSI" FontSize="10" FontWeight="Bold" Foreground="#64748B"/>
+                                    <TextBlock Text="Google AI Studio" FontSize="16" FontWeight="Bold" Foreground="#38BDF8" Margin="0,6,0,2"/>
+                                    <TextBlock Text="Gemini" FontSize="12" Foreground="#F1F5F9"/>
+                                    <TextBlock Text="Asistensi ide dan implementasi fitur aplikasi." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="TEKNOLOGI &amp; KOMPONEN" FontSize="10" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,10"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text=".NET 10 + WPF" FontSize="12" FontWeight="Bold" Foreground="#F1F5F9"/>
+                                        <TextBlock Text="Runtime aplikasi desktop dan UI Windows." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="5,0">
+                                        <TextBlock Text="CodeWalker.Core" FontSize="12" FontWeight="Bold" Foreground="#F1F5F9"/>
+                                        <TextBlock Text="Pembacaan dan pengolahan arsip RPF GTA V." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="10,0,0,0">
+                                        <TextBlock Text="SharpCompress" FontSize="12" FontWeight="Bold" Foreground="#F1F5F9"/>
+                                        <TextBlock Text="Dukungan ekstraksi arsip ZIP, RAR, dan 7z." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="CATATAN PENGGUNAAN" FontSize="10" FontWeight="Bold" Foreground="#64748B"/>
+                                <TextBlock Text="APEX-V adalah alat bantu komunitas dan bukan produk resmi Rockstar Games. Buat backup sebelum mengubah file game, tutup game saat memasang mod, dan pastikan setiap mod kompatibel dengan versi GTA V Legacy yang digunakan." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,7,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <Border x:Name="PinOverlay" Grid.Column="0" Grid.ColumnSpan="2" Background="#E60F1117" Visibility="Collapsed">
+                <Border Style="{StaticResource CardBorder}" Width="340" VerticalAlignment="Center" HorizontalAlignment="Center" BorderBrush="#F59E0B">
+                    <StackPanel>
+                        <TextBlock Text="APEX-V DEVELOPER LOCKED" FontSize="15" FontWeight="ExtraBold" Foreground="#10B981" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Masukkan PIN Developer untuk membuka alat internal:" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,4,0,12"/>
+                        <PasswordBox x:Name="PwdUnlockPin" Style="{StaticResource DarkPasswordBox}" FontSize="16" Padding="10,8" Margin="0,0,0,14"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="Keluar" Style="{StaticResource SecondaryBtn}" Click="BtnPinExit_Click"/>
+                            <Button Grid.Column="2" Content="Buka Kunci" Style="{StaticResource PrimaryBtn}" Padding="10,8" Click="BtnPinUnlock_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
